@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard SMF — Production & Performance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f4f8;--surface:#fff;--border:#e3e6f0;--text:#1a1d2e;--muted:#6b7280;--light:#adb5c7;--accent:#2563eb;--accent-lt:#eff6ff;--green:#059669;--green-lt:#d1fae5;--orange:#d97706;--orange-lt:#fef3c7;--red:#dc2626;--red-lt:#fee2e2;--purple:#7c3aed;--purple-lt:#ede9fe;--teal:#0891b2;--teal-lt:#cffafe;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;--r:14px;--r-sm:9px;--shadow:0 1px 3px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.06);}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+a{text-decoration:none;color:inherit;}
+.dash-top{background:#fff;border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.dash-top-left{display:flex;align-items:center;gap:14px;}
+.dash-back{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--border);font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .15s;}
+.dash-back:hover{border-color:var(--accent);color:var(--accent);}
+.dash-logo-icon{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.dash-title{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.3px;}
+.dash-subtitle{font-size:12px;color:var(--muted);}
+.dash-top-right{display:flex;align-items:center;gap:10px;}
+.dash-date{font-size:12px;color:var(--muted);background:var(--bg);padding:5px 12px;border-radius:8px;border:1px solid var(--border);}
+.dash-user{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.badge-role{font-size:10px;font-weight:700;background:var(--purple-lt);color:var(--purple);padding:2px 8px;border-radius:100px;}
+.dash-main{padding:24px 28px 48px;max-width:1440px;width:100%;margin:0 auto;}
+.sec{font-size:11px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.8px;margin:28px 0 14px;display:flex;align-items:center;gap:8px;}
+.sec:first-child{margin-top:0;}
+.sec::after{content:'';flex:1;height:1px;background:var(--border);}
+.g{display:grid;gap:14px;}.g4{grid-template-columns:repeat(4,1fr);}.g3{grid-template-columns:repeat(3,1fr);}.g2{grid-template-columns:repeat(2,1fr);}.mt{margin-top:14px;}
+.kpi{background:var(--surface);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;}
+.ka{border-left:4px solid var(--accent);}.kg{border-left:4px solid var(--green);}.ko{border-left:4px solid var(--orange);}.kr{border-left:4px solid var(--red);}.kp{border-left:4px solid var(--purple);}.kt{border-left:4px solid var(--teal);}
+.kl{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:5px;}
+.kv{font-size:34px;font-weight:800;color:var(--text);letter-spacing:-1px;line-height:1;}.kvm{font-size:26px;}
+.ks{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;display:inline-flex;align-items:center;gap:3px;}
+.tr{background:var(--red-lt);color:var(--red);}.to{background:var(--orange-lt);color:var(--orange);}.tg{background:var(--green-lt);color:var(--green);}.tb{background:var(--accent-lt);color:var(--accent);}.tp{background:var(--purple-lt);color:var(--purple);}.tt{background:var(--teal-lt);color:var(--teal);}
+.kwm{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:.05;pointer-events:none;}
+.ptrack{height:5px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:4px;}.pfill{height:100%;border-radius:3px;transition:width .6s;}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.04);overflow:hidden;}
+.ch{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.ct{font-size:13.5px;font-weight:700;color:var(--text);}.csh{font-size:11px;color:var(--muted);}
+.cb{padding:18px;}.cb0{padding:0;}
+.T{width:100%;border-collapse:collapse;font-size:12.5px;}
+.T th{text-align:left;padding:8px 14px;font-size:10px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);background:var(--bg);}
+.T td{padding:10px 14px;border-bottom:1px solid #f5f6fb;vertical-align:middle;}
+.T tr:last-child td{border-bottom:none;}.T tr:hover td{background:#fafbff;cursor:pointer;}
+.mono{font-family:var(--mono);font-size:12px;}
+.pill{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:100px;white-space:nowrap;}
+.pu{background:var(--red-lt);color:var(--red);}.ph{background:var(--orange-lt);color:var(--orange);}.pn{background:var(--green-lt);color:var(--green);}
+.crow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.crow:last-child{border-bottom:none;}
+.cdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}.cname{font-size:12.5px;font-weight:500;width:130px;flex-shrink:0;}
+.cbar{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden;}.cbarfill{height:100%;border-radius:4px;}
+.ch2{font-size:11px;font-family:var(--mono);color:var(--muted);width:50px;text-align:right;}
+.sc{font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;flex-shrink:0;}
+.sf{background:var(--red-lt);color:var(--red);}.sb{background:var(--orange-lt);color:var(--orange);}.so{background:var(--green-lt);color:var(--green);}.sl{background:var(--accent-lt);color:var(--accent);}
+.donut-wrap{display:flex;align-items:center;gap:20px;}
+.donut{position:relative;width:110px;height:110px;flex-shrink:0;}
+.donut svg{transform:rotate(-90deg);}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.dcv{font-size:22px;font-weight:800;line-height:1;}.dcl{font-size:9px;color:var(--muted);}
+.dleg{flex:1;display:flex;flex-direction:column;gap:7px;}
+.dli{display:flex;align-items:center;gap:7px;font-size:12.5px;}.dld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}.dll{flex:1;color:var(--muted);}.dlv{font-weight:700;font-family:var(--mono);font-size:12px;}
+.trow{display:flex;align-items:center;gap:8px;padding:6px 0;}
+.tlab{font-size:11.5px;color:var(--muted);width:100px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ttrack{flex:1;height:20px;background:var(--bg);border-radius:4px;position:relative;}
+.tbar{position:absolute;top:2px;height:16px;border-radius:3px;display:flex;align-items:center;padding:0 5px;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;min-width:4px;}
+.th{font-size:10px;color:var(--muted);width:36px;text-align:right;}
+.ttod{position:absolute;top:0;bottom:0;width:2px;background:var(--red);opacity:.5;border-radius:1px;}
+.al{border-radius:var(--r-sm);padding:11px 14px;display:flex;align-items:flex-start;gap:9px;font-size:13px;margin-bottom:8px;}
+.al:last-child{margin-bottom:0;}
+.al-urgent{background:var(--red-lt);border:1px solid #fca5a5;color:#991b1b;}
+.al-warn{background:var(--orange-lt);border:1px solid #fde68a;color:#92400e;}
+.al-ok{background:var(--green-lt);border:1px solid #86efac;color:#065f46;}
+.sug{background:var(--accent-lt);border:1px solid #bfdbfe;border-radius:var(--r-sm);padding:12px 16px;font-size:13px;color:#1e40af;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;}
+.sug:last-child{margin-bottom:0;}.sugico{font-size:18px;flex-shrink:0;line-height:1;}
+.fictif{font-size:10px;color:var(--muted);font-style:italic;}
+@media(max-width:1200px){.g4{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:900px){.g3{grid-template-columns:repeat(2,1fr);}.g2{grid-template-columns:1fr;}}
+@media(max-width:700px){.g4,.g3,.g2{grid-template-columns:1fr;}.dash-main{padding:14px 12px 40px;}.dash-date,.dash-subtitle{display:none;}}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+</style>
+</head>
+<body>
+<header class="dash-top">
+  <div class="dash-top-left">
+    <a href="index.html" class="dash-back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg><span>Planning</span></a>
+    <div class="dash-logo-icon">M</div>
+    <div><div class="dash-title">Dashboard SMF</div><div class="dash-subtitle">Production &amp; Performance · Super Admin</div></div>
+  </div>
+  <div class="dash-top-right">
+    <div class="dash-date" id="dashDate"></div>
+    <span class="badge-role">Super Admin</span>
+    <div class="dash-user">KT</div>
+  </div>
+</header>
+<main class="dash-main" id="dashMain"></main>
+<script src="data.js"></script>
+<script>
+// ══ DONNÉES SUPPLÉMENTAIRES ══
+const today = new Date(2026,4,11);
+const COUT_HORAIRE = 42;
+
+const SAV_DATA = [
+  {id:11897,ref:"SERR-AF 25/12016 TOLES RAL 7034",type:"Interne",cout_sav:1200,heures_sav:8,motif:"Teinte RAL incorrecte — relaquage"},
+  {id:11895,ref:"SDA L 53063 GUILLAUME",type:"Externe",cout_sav:680,heures_sav:4,motif:"Cote erronée client — adaptations"},
+  {id:11781,ref:"CH/ 7777 PORTAIL BATTANT GEO",type:"Interne",cout_sav:450,heures_sav:3,motif:"Soudure défectueuse — reprise"},
+  {id:11819,ref:"INDU AF 26/02008 CARROSSERIE",type:"Externe",cout_sav:890,heures_sav:6,motif:"Modification plan après fabrication"},
+];
+
+const COLLABS_DASH = [
+  {nom:"Clément Claus",color:"#4A90D9",skill:"Serrurerie",h:32,hSAV:2},
+  {nom:"Alexandre Alliot",color:"#E67E22",skill:"Serrurerie",h:21,hSAV:0},
+  {nom:"Jonathan Robin",color:"#2ECC71",skill:"Forster",h:39,hSAV:1},
+  {nom:"Benoit Kujawa",color:"#E74C3C",skill:"Forster",h:28,hSAV:3},
+  {nom:"Christian Deteve",color:"#9B59B6",skill:"Serrurerie",h:16,hSAV:0},
+  {nom:"Jonathan Poirrier",color:"#F39C12",skill:"Serrurerie",h:39,hSAV:0},
+  {nom:"Bryan Bleuzet",color:"#1ABC9C",skill:"Serrurerie",h:11,hSAV:1},
+  {nom:"Noah Trioux",color:"#3498DB",skill:"Serrurerie",h:25,hSAV:0},
+  {nom:"Nicolas Barbe",color:"#E91E63",skill:"Serrurerie",h:7,hSAV:0},
+  {nom:"Gaetano Inturrizi",color:"#00BCD4",skill:"Serrurerie",h:34,hSAV:2},
+  {nom:"Lucas Bower",color:"#8BC34A",skill:"Soudure",h:18,hSAV:0},
+  {nom:"Théo Thery",color:"#FF5722",skill:"Serrurerie",h:22,hSAV:4},
+];
+
+// ══ UTILS ══
+function fmt(ds){if(!ds)return'—';const d=new Date(ds);return d.getDate()+'/'+(d.getMonth()+1);}
+function daysUntil(ds){if(!ds)return null;const d=new Date(ds);d.setHours(0,0,0,0);const t=new Date(today);t.setHours(0,0,0,0);return Math.ceil((d-t)/86400000);}
+function euro(n){return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);}
+function urgPill(u){const m={urgent:'pu',haute:'ph',normale:'pn'};const l={urgent:'🔴 Urgent',haute:'🟠 Haute',normale:'🟢 Normale'};return `<span class="pill ${m[u]||''}">${l[u]||u}</span>`;}
+
+document.getElementById('dashDate').textContent=today.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// ══ CALCULS ══
+const C = CHANTIERS; // from data.js
+const total = C.length;
+const planned = C.filter(x=>x.planifie_le).length;
+const planRate = Math.round(planned/total*100);
+const urgentNP = C.filter(x=>x.urgence==='urgent'&&!x.planifie_le);
+const totalH = C.reduce((s,x)=>s+(parseFloat(x.temps_fabrication)||0),0);
+const totalCA = C.reduce((s,x)=>s+(parseFloat(x.montant)||0),0);
+const totalMat = C.reduce((s,x)=>s+(parseFloat(x.cout_matiere)||0),0);
+const totalTrait = C.reduce((s,x)=>s+(parseFloat(x.cout_traitement)||0),0);
+const totalMO = Math.round(totalH*COUT_HORAIRE);
+const totalCharges = totalMat+totalTrait+totalMO;
+const margeGlobale = totalCA-totalCharges;
+const margeRate = totalCA>0?Math.round(margeGlobale/totalCA*100):0;
+const enRetard = C.filter(x=>{const d=daysUntil(x.date_livraison);return d!==null&&d<0;});
+const dansTemps = C.filter(x=>{const d=daysUntil(x.date_livraison);return d!==null&&d>=0&&d<=5&&x.planifie_le;});
+const enAvance = C.filter(x=>{const d=daysUntil(x.date_livraison);return d!==null&&d>5&&x.planifie_le;});
+const livrSem = C.filter(x=>{const d=daysUntil(x.date_livraison);return d!==null&&d>=0&&d<=7;});
+const savTotal=SAV_DATA.reduce((s,x)=>s+x.cout_sav,0);
+const savH=SAV_DATA.reduce((s,x)=>s+x.heures_sav,0);
+const savInt=SAV_DATA.filter(x=>x.type==='Interne').length;
+const savExt=SAV_DATA.filter(x=>x.type==='Externe').length;
+const libres=COLLABS_DASH.filter(c=>c.h<15);
+const full=COLLABS_DASH.filter(c=>c.h>=39);
+
+// ══ RENDER ══
+const m=document.getElementById('dashMain');
+m.innerHTML=`
+<!-- BLOC 1 -->
+<div class="sec">📊 Vue globale · production</div>
+<div class="g g4" id="b1"></div>
+<div class="g g4 mt" id="b1b"></div>
+
+<!-- BLOC 2 -->
+<div class="sec">⏱ Respect des délais de livraison</div>
+<div class="g g3" id="b2"></div>
+<div class="g g2 mt">
+  <div class="card"><div class="ch"><span class="ct">🔴 En retard — détail &amp; actions</span><span class="csh" id="cretard"></span></div><div class="cb0"><table class="T" id="tRetard"></table></div></div>
+  <div class="card"><div class="ch"><span class="ct">⏩ En avance — opportunités</span><span class="csh" id="cavance"></span></div><div class="cb0"><table class="T" id="tAvance"></table></div></div>
+</div>
+
+<!-- BLOC 3 -->
+<div class="sec">🏭 Temps de production &amp; chronos par ouvrage</div>
+<div class="g g2">
+  <div class="card"><div class="ch"><span class="ct">Temps par type d'ouvrage</span><span class="csh">Standard vs actuel</span></div><div class="cb0"><table class="T" id="tChrono"></table></div></div>
+  <div class="card"><div class="ch"><span class="ct">Charge par compétence</span><span class="csh">Heures planifiées cette semaine</span></div><div class="cb" id="bSkill"></div></div>
+</div>
+
+<!-- BLOC 4 -->
+<div class="sec">👷 Charge collaborateurs · semaine en cours</div>
+<div class="card"><div class="ch"><span class="ct">Heures planifiées + SAV par collaborateur</span><span class="csh">Base 39h/sem</span></div><div class="cb" id="bCollab"></div></div>
+
+<!-- BLOC 5 -->
+<div class="sec">💰 Chiffre d'affaires, charges &amp; marges</div>
+<div class="g g4" id="b5"></div>
+<div class="g g2 mt">
+  <div class="card"><div class="ch"><span class="ct">CA par client · dossiers actifs</span></div><div class="cb" id="bCA"></div></div>
+  <div class="card"><div class="ch"><span class="ct">Marges estimées par produit</span><span class="csh fictif">⚠ Données fictives — à actualiser</span></div><div class="cb" id="bMarges"></div></div>
+</div>
+
+<!-- BLOC 6 -->
+<div class="sec">🔧 SAV &amp; Refabrication</div>
+<div class="g g4" id="b6"></div>
+<div class="card mt"><div class="ch"><span class="ct">Détail erreurs &amp; coûts SAV</span><span class="csh">type_erreur ≠ Aucune</span></div><div class="cb0"><table class="T" id="tSAV"></table></div></div>
+
+<!-- BLOC 7 -->
+<div class="sec">💡 Suggestions d'optimisation</div>
+<div class="card"><div class="cb" id="bSug"></div></div>
+
+<!-- BLOC 8 -->
+<div class="sec">📋 Alertes &amp; points de vigilance</div>
+<div class="card"><div class="cb" id="bAl"></div></div>
+<div class="g g2 mt">
+  <div class="card"><div class="ch"><span class="ct">🔴 Urgents non planifiés</span><span class="csh" id="curg"></span></div><div class="cb0"><table class="T" id="tUrg"></table></div></div>
+  <div class="card"><div class="ch"><span class="ct">📅 Livraisons 7 prochains jours</span><span class="csh" id="cliv"></span></div><div class="cb0"><table class="T" id="tLiv"></table></div></div>
+</div>
+<div class="sec" style="margin-top:24px">📅 Timeline production · mai 2026</div>
+<div class="card"><div class="ch"><span class="ct">Dossiers planifiés — vue chronologique</span><span class="csh" id="cplan"></span></div><div class="cb" id="bTL"></div></div>
+<div class="g g2 mt">
+  <div class="card"><div class="ch"><span class="ct">Répartition par urgence</span><span class="csh" id="cDonut"></span></div><div class="cb" id="bDonut"></div></div>
+  <div class="card"><div class="ch"><span class="ct">Répartition par statut</span></div><div class="cb" id="bStat"></div></div>
+</div>`;
+
+// BLOC 1
+document.getElementById('b1').innerHTML=`
+  <div class="kpi ka"><div class="kl">📁 Total dossiers</div><div class="kv">${total}</div><div class="ks">${planned} planifiés · ${total-planned} en attente</div><div class="ptrack"><div class="pfill" style="width:${planRate}%;background:var(--accent)"></div></div></div>
+  <div class="kpi kr"><div class="kl">⚠ Urgents non planifiés</div><div class="kv" style="color:var(--red)">${urgentNP.length}</div><div class="ks"><span class="tag tr">Action immédiate</span></div></div>
+  <div class="kpi ko"><div class="kl">📅 Livraisons 7j</div><div class="kv kvm" style="color:var(--orange)">${livrSem.length}</div><div class="ks">${enRetard.length>0?`<span class="tag tr">${enRetard.length} en retard</span>`:'<span class="tag tg">Aucun retard</span>'}</div></div>
+  <div class="kpi kg"><div class="kl">⏱ Heures de fab.</div><div class="kv kvm" style="color:var(--green)">${Math.round(totalH)}h</div><div class="ks">≈${Math.round(totalH/39)} sem · ${COLLABS_DASH.length} collabs</div></div>`;
+document.getElementById('b1b').innerHTML=`
+  <div class="kpi kg"><div class="kl">💶 CA total actifs</div><div class="kv kvm" style="color:var(--green)">${euro(totalCA)}</div><div class="ks"><span class="tag tg">Marge ${margeRate}%</span></div></div>
+  <div class="kpi ka"><div class="kl">💶 Marge brute est.</div><div class="kv kvm" style="color:${margeGlobale>0?'var(--green)':'var(--red)'}">${euro(margeGlobale)}</div><div class="ks"><span class="tag ${margeRate>20?'tg':margeRate>10?'to':'tr'}">${margeRate}% du CA</span></div></div>
+  <div class="kpi ko"><div class="kl">🏭 Charges directes</div><div class="kv kvm" style="color:var(--orange)">${euro(totalCharges)}</div><div class="ks">Mat.${euro(totalMat)} · MO${euro(totalMO)}</div></div>
+  <div class="kpi kr"><div class="kl">🔧 Coût SAV/Refab</div><div class="kv kvm" style="color:var(--red)">${euro(savTotal)}</div><div class="ks">${savH}h perdues · <span class="tag tr">${totalCA>0?Math.round(savTotal/totalCA*100):0}% CA</span></div></div>`;
+
+// BLOC 2
+document.getElementById('b2').innerHTML=`
+  <div class="kpi kr"><div class="kl">🔴 En retard</div><div class="kv" style="color:var(--red)">${enRetard.length}</div><div class="ks">Livraison dépassée</div></div>
+  <div class="kpi kg"><div class="kl">🟢 Dans les temps</div><div class="kv" style="color:var(--green)">${dansTemps.length}</div><div class="ks">Planifiés · livraison ≤5j</div></div>
+  <div class="kpi kt"><div class="kl">⏩ En avance</div><div class="kv" style="color:var(--teal)">${enAvance.length}</div><div class="ks"><span class="tag tt">Créneaux libérables</span></div></div>`;
+document.getElementById('cretard').textContent=enRetard.length+' dossier'+(enRetard.length>1?'s':'');
+document.getElementById('tRetard').innerHTML=enRetard.length===0?`<tbody><tr><td style="padding:20px;text-align:center;color:var(--muted)">✅ Aucun retard</td></tr></tbody>`:
+`<thead><tr><th>Dossier</th><th>Urgence</th><th>Retard</th><th>Statut</th><th>Action</th></tr></thead><tbody>${enRetard.map(c=>{const d=daysUntil(c.date_livraison);return`<tr><td><b style="font-size:12px">#${c.id}</b><div style="font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,22)}…</div></td><td>${urgPill(c.urgence)}</td><td><span class="tag tr">${Math.abs(d)}j</span></td><td style="font-size:11px;color:var(--muted)">${(c.statut||'').slice(0,16)}…</td><td><span style="font-size:11px;color:var(--accent);font-weight:600;cursor:pointer">→ Ouvrir</span></td></tr>`;}).join('')}</tbody>`;
+document.getElementById('cavance').textContent=enAvance.length+' dossier'+(enAvance.length>1?'s':'');
+document.getElementById('tAvance').innerHTML=enAvance.length===0?`<tbody><tr><td style="padding:20px;text-align:center;color:var(--muted)">Aucun dossier en avance</td></tr></tbody>`:
+`<thead><tr><th>Dossier</th><th>Marge</th><th>Suggestion</th></tr></thead><tbody>${enAvance.map(c=>{const d=daysUntil(c.date_livraison);return`<tr><td><b style="font-size:12px">#${c.id}</b><div style="font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,20)}</div></td><td><span class="tag tt">+${d}j</span></td><td style="font-size:11px;color:var(--muted)">${d>14?'Planifier un dossier urgent sur ce créneau':'Avance confortable'}</td></tr>`;}).join('')}</tbody>`;
+
+// BLOC 3 — CHRONOS
+const TSTD={
+  "Portail battant ECO":19,"Portail battant QUALI":21,"Portail battant HERCULE":23,
+  "Portillon ECO":9,"Portillon QUALI":11,"Portail coulissant ECO":21,
+  "Portail coulissant QUALI":21,"Portail coulissant HERCULE":25,
+  "Portail autoporté ECO":27,"Portail autoporté QUALI":27,"Portail autoporté HERCULE":31,
+  "Porte coulissante (ED)":60,"Porte IS 1 UP":28,"Porte Forster Simple":20,"Porte Métallique":11,
+};
+const pm={};
+C.forEach(c=>{if(!c.descriptif)return;pm[c.descriptif]=pm[c.descriptif]||{n:0,h:0};pm[c.descriptif].n++;pm[c.descriptif].h+=parseFloat(c.temps_fabrication)||0;});
+document.getElementById('tChrono').innerHTML=`<thead><tr><th>Type d'ouvrage</th><th>Nb</th><th>Std.</th><th>Total</th><th>Écart moy.</th></tr></thead><tbody>`+
+Object.entries(pm).sort((a,b)=>b[1].n-a[1].n).map(([t,v])=>{
+  const std=TSTD[t]||Math.round(v.h/v.n);const moy=Math.round(v.h/v.n*10)/10;const ec=Math.round((moy-std)*10)/10;
+  return`<tr><td style="font-weight:500;font-size:12px">${t}</td><td class="mono" style="color:var(--muted)">${v.n}</td><td class="mono" style="color:var(--muted)">${std}h</td><td class="mono;font-weight:700">${Math.round(v.h)}h</td><td class="mono" style="font-weight:700;color:${ec>2?'var(--red)':ec<-2?'var(--teal)':'var(--green)'}">${ec>0?'+':''}${ec}h</td></tr>`;
+}).join('')+'</tbody>';
+
+const skm={};COLLABS_DASH.forEach(c=>{skm[c.skill]=skm[c.skill]||{h:0,n:0};skm[c.skill].h+=c.h;skm[c.skill].n++;});
+const skC={Serrurerie:'#2563eb',Forster:'#d97706',Soudure:'#dc2626',Laser:'#7c3aed',Peinture:'#db2777'};
+const mxSk=Math.max(...Object.values(skm).map(v=>v.h),1);
+document.getElementById('bSkill').innerHTML=Object.entries(skm).map(([sk,v])=>`
+<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;font-weight:600">${sk}</span><span style="font-size:12px;color:var(--muted)">${v.n} collab${v.n>1?'s':''} · <b>${v.h}h</b></span></div>
+<div class="ptrack" style="height:8px"><div class="pfill" style="width:${v.h/mxSk*100}%;background:${skC[sk]||'#6b7280'}"></div></div>
+<div style="font-size:10px;color:var(--muted);margin-top:3px">${Math.round(v.h/v.n)}h moy/pers · base 39h</div></div>`).join('');
+
+// BLOC 4 — COLLABS
+document.getElementById('bCollab').innerHTML=COLLABS_DASH.map(c=>{
+  const pct=Math.min(c.h/39*100,100);const sc=c.h>=39?'sf':c.h>=28?'sb':c.h>=15?'so':'sl';const sl=c.h>=39?'Complet':c.h>=28?'Chargé':c.h>=15?'Normal':'Disponible';
+  return`<div class="crow"><div class="cdot" style="background:${c.color}"></div><div class="cname">${c.nom}</div>
+    <div class="cbar" title="${c.h}h planif${c.hSAV?` +${c.hSAV}h SAV`:''}"><div class="cbarfill" style="width:${pct}%;background:${c.color}"></div></div>
+    <div class="ch2">${c.h}h${c.hSAV?`<span style="color:var(--red);font-size:10px"> +${c.hSAV}SAV</span>`:''}</div>
+    <div class="sc ${sc}">${sl}</div>
+    <div style="font-size:10px;color:var(--muted);flex-shrink:0;width:44px">${c.skill}</div></div>`;}).join('');
+
+// BLOC 5 — CA & MARGES
+document.getElementById('b5').innerHTML=`
+  <div class="kpi kg"><div class="kl">💶 CA total</div><div class="kv kvm" style="color:var(--green)">${euro(totalCA)}</div><div class="ks">${total} dossiers actifs</div></div>
+  <div class="kpi ka"><div class="kl">💶 Marge brute</div><div class="kv kvm" style="color:var(--accent)">${euro(margeGlobale)}</div><div class="ks"><span class="tag ${margeRate>20?'tg':margeRate>10?'to':'tr'}">${margeRate}% du CA</span></div></div>
+  <div class="kpi ko"><div class="kl">🏭 Matières (est.)</div><div class="kv kvm" style="color:var(--orange)">${euro(totalMat)}</div><div class="ks">${totalCA>0?Math.round(totalMat/totalCA*100):0}% du CA</div></div>
+  <div class="kpi kp"><div class="kl">👷 Main d'œuvre (${COUT_HORAIRE}€/h)</div><div class="kv kvm" style="color:var(--purple)">${euro(totalMO)}</div><div class="ks">${Math.round(totalH)}h · <span class="fictif">fictif</span></div></div>`;
+
+const cm={};C.forEach(c=>{cm[c.client]=cm[c.client]||{ca:0,n:0};cm[c.client].ca+=parseFloat(c.montant)||0;cm[c.client].n++;});
+const cs=Object.entries(cm).sort((a,b)=>b[1].ca-a[1].ca);
+const mxC=cs[0]?.[1].ca||1;const cc=['#2563eb','#059669','#d97706','#7c3aed','#dc2626','#0891b2','#db2777'];
+document.getElementById('bCA').innerHTML=cs.map(([cl,v],i)=>`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;align-items:center"><span style="font-size:12.5px;font-weight:500">${cl}</span><div style="display:flex;gap:8px;align-items:center"><span style="font-size:11px;color:var(--muted)">${v.n} dos.</span><span style="font-size:13px;font-weight:700;font-family:var(--mono)">${euro(v.ca)}</span></div></div><div class="ptrack"><div class="pfill" style="width:${v.ca/mxC*100}%;background:${cc[i%cc.length]}"></div></div></div>`).join('');
+
+const mp=[
+  {p:"Portail autoporté HERCULE",ca:8200,co:5800,m:29},{p:"Porte coulissante (ED)",ca:14500,co:10800,m:26},
+  {p:"Portail coulissant QUALI",ca:5000,co:3800,m:24},{p:"Portail battant QUALI",ca:4700,co:3700,m:21},
+  {p:"Porte Forster Simple",ca:3200,co:2600,m:19},{p:"Portail battant ECO",ca:2800,co:2300,m:18},
+];
+document.getElementById('bMarges').innerHTML=`<div class="fictif" style="margin-bottom:10px">⚠ Données estimées — coût horaire ${COUT_HORAIRE}€/h fictif</div>`+mp.map(p=>`
+<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12px;font-weight:500">${p.p}</span><span style="font-size:12px;font-weight:700;color:${p.m>25?'var(--green)':p.m>20?'var(--orange)':'var(--red)'}">+${p.m}%</span></div>
+<div class="ptrack" style="height:7px"><div class="pfill" style="width:${p.m/40*100}%;background:${p.m>25?'var(--green)':p.m>20?'var(--orange)':'var(--red)'}"></div></div>
+<div style="font-size:10px;color:var(--muted);margin-top:2px">${euro(p.ca)} CA · ${euro(p.co)} charges</div></div>`).join('');
+
+// BLOC 6 — SAV
+document.getElementById('b6').innerHTML=`
+  <div class="kpi kr"><div class="kl">🔧 Coût SAV total</div><div class="kv kvm" style="color:var(--red)">${euro(savTotal)}</div><div class="ks"><span class="tag tr">${totalCA>0?Math.round(savTotal/totalCA*100):0}% du CA</span></div></div>
+  <div class="kpi ko"><div class="kl">⏱ Heures perdues</div><div class="kv kvm" style="color:var(--orange)">${savH}h</div><div class="ks">${euro(savH*COUT_HORAIRE)} MO perdue</div></div>
+  <div class="kpi kp"><div class="kl">🏭 Erreurs internes</div><div class="kv kvm" style="color:var(--purple)">${savInt}</div><div class="ks">À corriger en process</div></div>
+  <div class="kpi kt"><div class="kl">📤 Erreurs externes</div><div class="kv kvm" style="color:var(--teal)">${savExt}</div><div class="ks">Imputables au client</div></div>`;
+document.getElementById('tSAV').innerHTML=`<thead><tr><th>Dossier</th><th>Type</th><th>H</th><th>Coût</th><th>Motif</th></tr></thead><tbody>`+SAV_DATA.map(x=>`<tr><td><b style="font-size:12px">#${x.id}</b><div style="font-size:11px;color:var(--muted)">${x.ref.slice(0,22)}</div></td><td><span class="tag ${x.type==='Interne'?'tr':'to'}">${x.type}</span></td><td class="mono">${x.heures_sav}h</td><td class="mono" style="font-weight:700;color:var(--red)">${euro(x.cout_sav)}</td><td style="font-size:11.5px;color:var(--muted)">${x.motif}</td></tr>`).join('')+'</tbody>';
+
+// BLOC 7 — SUGGESTIONS
+const sug=[];
+if(libres.length) sug.push({i:'💡',t:`${libres.map(c=>c.nom.split(' ')[0]).join(', ')} peu chargé${libres.length>1?'s':''} (< 15h/sem)`,d:`Affecter des dossiers urgents en attente sur ces créneaux disponibles.`});
+if(urgentNP.length>0) sug.push({i:'🔴',t:`${urgentNP.length} dossier${urgentNP.length>1?'s':''} urgent${urgentNP.length>1?'s':''} non planifié${urgentNP.length>1?'s':''}`,d:`Utiliser la planification IA ou planifier manuellement en priorité absolue.`});
+if(enAvance.length>1) sug.push({i:'⏩',t:`${enAvance.length} dossiers en forte avance (> 5j)`,d:`Des créneaux peuvent être récupérés pour d'autres urgences. Vérifier si livraison anticipée possible.`});
+if(savInt>=2) sug.push({i:'🔧',t:`${savInt} erreurs internes ce mois — ${euro(SAV_DATA.filter(x=>x.type==='Interne').reduce((s,x)=>s+x.cout_sav,0))} de refab`,d:`Analyser les causes (RAL, cotes, soudure) pour réduire le coût de refabrication.`});
+if(margeRate<20) sug.push({i:'💰',t:`Marge globale estimée à ${margeRate}% — sous le seuil cible 20%`,d:`Réduire le SAV (${euro(savTotal)}), optimiser les affectations et réviser les coûts matières.`});
+if(full.length) sug.push({i:'⚠',t:`${full.map(c=>c.nom.split(' ')[0]).join(', ')} — planning complet (39h)`,d:`Risque de débordement. Surveiller toute demande d'intervention SAV ou dossier supplémentaire.`});
+document.getElementById('bSug').innerHTML=sug.length?sug.map(s=>`<div class="sug"><div class="sugico">${s.i}</div><div><div style="font-weight:700;margin-bottom:3px">${s.t}</div><div style="font-size:12px">${s.d}</div></div></div>`).join(''):`<div class="sug"><div class="sugico">✅</div><div><b>Aucune anomalie majeure</b><br><span style="font-size:12px">Le planning est bien optimisé.</span></div></div>`;
+
+// BLOC 8 — ALERTES
+const al=[];
+if(urgentNP.length>0) al.push({t:'urgent',m:`<b>${urgentNP.length} dossier${urgentNP.length>1?'s':''} urgent${urgentNP.length>1?'s':''}</b> non planifié${urgentNP.length>1?'s':''} — action immédiate requise`});
+if(enRetard.length>0) al.push({t:'urgent',m:`<b>${enRetard.length} dossier${enRetard.length>1?'s':''}</b> en retard sur la date de livraison`});
+if(full.length) al.push({t:'warn',m:`<b>${full.map(c=>c.nom.split(' ')[0]).join(', ')}</b> — planning complet cette semaine (39h)`});
+if(libres.length) al.push({t:'ok',m:`<b>${libres.map(c=>c.nom.split(' ')[0]).join(', ')}</b> — disponibles pour nouvelles affectations`});
+if(livrSem.length>3) al.push({t:'warn',m:`<b>${livrSem.length} livraisons</b> prévues dans les 7 prochains jours — vérifier les statuts`});
+if(savTotal>2000) al.push({t:'warn',m:`Coût SAV/refabrication élevé : <b>${euro(savTotal)}</b> — analyser les causes internes`});
+const ai={urgent:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,warn:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>`,ok:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`};
+document.getElementById('bAl').innerHTML=al.map(a=>`<div class="al al-${a.t}">${ai[a.t]}<span>${a.m}</span></div>`).join('')||`<div class="al al-ok">${ai.ok}<span>Aucune alerte — planning en bonne santé ✓</span></div>`;
+
+// Urgents
+document.getElementById('curg').textContent=urgentNP.length+' dossier'+(urgentNP.length>1?'s':'');
+document.getElementById('tUrg').innerHTML=urgentNP.length===0?`<tbody><tr><td style="padding:18px;text-align:center;color:var(--muted)">✅ Tous les urgents sont planifiés</td></tr></tbody>`:
+`<thead><tr><th>Dossier</th><th>Client</th><th>H</th><th>Livraison</th></tr></thead><tbody>${urgentNP.map(c=>{const d=daysUntil(c.date_livraison);return`<tr><td><b style="font-size:12px">#${c.id}</b><div style="font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,24)}</div></td><td style="font-size:12px;color:var(--muted)">${c.client}</td><td class="mono">${c.temps_fabrication}h</td><td><span style="font-size:12px;font-weight:700;color:${d!==null&&d<0?'var(--red)':d!==null&&d<=3?'var(--orange)':'var(--text)'}">${fmt(c.date_livraison)}${d!==null?`<span style="font-size:10px;color:var(--muted)"> (${d<0?d+'j':'+'+d+'j'})</span>`:''}</span></td></tr>`;}).join('')}</tbody>`;
+
+// Livraisons
+const ls=livrSem.sort((a,b)=>new Date(a.date_livraison)-new Date(b.date_livraison));
+document.getElementById('cliv').textContent=ls.length+' dossier'+(ls.length>1?'s':'');
+document.getElementById('tLiv').innerHTML=ls.length===0?`<tbody><tr><td style="padding:18px;text-align:center;color:var(--muted)">Aucune livraison cette semaine</td></tr></tbody>`:
+`<thead><tr><th>Dossier</th><th>Urgence</th><th>Livraison</th><th>Statut</th></tr></thead><tbody>${ls.map(c=>{const d=daysUntil(c.date_livraison);return`<tr><td><b style="font-size:12px">#${c.id}</b><div style="font-size:11px;color:var(--muted)">${(c.reference||'').slice(0,18)}</div></td><td>${urgPill(c.urgence)}</td><td style="font-size:12px;font-weight:700;color:${d===0?'var(--red)':d<=2?'var(--orange)':'var(--green)'}">${fmt(c.date_livraison)} <span style="font-size:10px;color:var(--muted)">(${d}j)</span></td><td style="font-size:11px;color:var(--muted)">${(c.statut||'').slice(0,14)}</td></tr>`;}).join('')}</tbody>`;
+
+// Timeline
+const pl=C.filter(c=>c.planifie_le).slice(0,14);
+document.getElementById('cplan').textContent=pl.length+' dossiers';
+const r1=new Date('2026-05-01'),r2=new Date('2026-05-31'),sp=(r2-r1)/86400000,tp=(today-r1)/86400000/sp*100;
+document.getElementById('bTL').innerHTML=pl.map((c,i)=>{
+  const s=Math.max(0,Math.min(100,(new Date(c.planifie_le)-r1)/86400000/sp*100));
+  const w=Math.min(100-s,(parseFloat(c.temps_fabrication)||0)/39*7);
+  const col=COLLABS_DASH[i%COLLABS_DASH.length].color;
+  return`<div class="trow"><div class="tlab" title="#${c.id} ${c.reference}">#${c.id} ${(c.reference||'').slice(0,10)}…</div>
+    <div class="ttrack"><div class="tbar" style="left:${s}%;width:${Math.max(w,3)}%;background:${col}">${w>8?c.temps_fabrication+'h':''}</div>
+    <div class="ttod" style="left:${tp}%"></div></div>
+    <div class="th">${c.temps_fabrication}h</div></div>`;}).join('');
+
+// Donut urgence
+const tt=C.length,uC=C.filter(c=>c.urgence==='urgent').length,hC=C.filter(c=>c.urgence==='haute').length,nC=C.filter(c=>c.urgence==='normale').length;
+const R=50,CIRC=2*Math.PI*R;
+function arc(p,o){return`stroke-dasharray:${p/100*CIRC} ${CIRC};stroke-dashoffset:${-o}`;}
+const uP=uC/tt*100,hP=hC/tt*100,nP=nC/tt*100;
+document.getElementById('cDonut').textContent=tt+' dossiers';
+document.getElementById('bDonut').innerHTML=`<div class="donut-wrap">
+  <div class="donut"><svg width="110" height="110" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#f0f4f8" stroke-width="13"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#dc2626" stroke-width="13" style="${arc(uP,0)}"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#d97706" stroke-width="13" style="${arc(hP,uP/100*CIRC)}"/>
+    <circle cx="60" cy="60" r="${R}" fill="none" stroke="#059669" stroke-width="13" style="${arc(nP,(uP+hP)/100*CIRC)}"/>
+  </svg><div class="dc"><div class="dcv">${tt}</div><div class="dcl">dossiers</div></div></div>
+  <div class="dleg">
+    <div class="dli"><div class="dld" style="background:#dc2626"></div><span class="dll">🔴 Urgent</span><span class="dlv">${uC}</span></div>
+    <div class="dli"><div class="dld" style="background:#d97706"></div><span class="dll">🟠 Haute</span><span class="dlv">${hC}</span></div>
+    <div class="dli"><div class="dld" style="background:#059669"></div><span class="dll">🟢 Normale</span><span class="dlv">${nC}</span></div>
+  </div></div>`;
+
+// Statut bars
+const sm={};C.forEach(c=>{sm[c.statut]=(sm[c.statut]||0)+1;});
+const sc2={'En zone tôlerie':'#0891b2','Départ Laquage Promerac':'#f59e0b','Retour Laquage':'#db2777','Planifié':'#2563eb','En cours de fabrication':'#d97706','En attente du contrôle':'#7c3aed',"A l'étude":'#6b7280'};
+document.getElementById('bStat').innerHTML=Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([st,n])=>`
+<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:12.5px;color:var(--muted)">${st}</span><span class="mono" style="font-weight:700">${n}</span></div>
+<div class="ptrack"><div class="pfill" style="width:${Math.round(n/tt*100)}%;background:${sc2[st]||'#adb5c7'}"></div></div></div>`).join('');
+</script>
+</body>
+</html>

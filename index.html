@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SMF Métallerie — Planning</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ════════ LOGIN ════════ -->
+<div class="login-screen" id="loginScreen">
+  <!-- Title outside the card -->
+  <div class="login-hero">
+    <div class="login-hero-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></svg>
+    </div>
+    <h1 class="login-hero-title">SMF Métallerie</h1>
+    <p class="login-hero-sub">Planning atelier &amp; production</p>
+  </div>
+
+  <div class="login-card">
+    <div class="login-card-header">
+      <span class="login-card-label">Choisissez votre profil</span>
+    </div>
+    <div class="login-profiles">
+      <!-- Super Admin -->
+      <button class="login-profile-btn login-super" onclick="loginAs('KT','Kevin Tomczak','superadmin')">
+        <div class="lp-avatar lp-avatar-super">KT</div>
+        <div class="lp-info">
+          <div class="lp-name">Kevin Tomczak</div>
+          <div class="lp-role">Planning · Dashboard · Administration</div>
+        </div>
+        <div class="lp-badge lp-badge-super">Super Admin</div>
+      </button>
+      <!-- Admin — Richard & Célia groupés -->
+      <button class="login-profile-btn login-admin" onclick="loginAs('RC','Richard &amp; Célia','admin')">
+        <div class="lp-avatar lp-avatar-admin">RC</div>
+        <div class="lp-info">
+          <div class="lp-name">Richard &amp; Célia</div>
+          <div class="lp-role">Planning · Création de dossiers</div>
+        </div>
+        <div class="lp-badge lp-badge-admin">Admin</div>
+      </button>
+    </div>
+    <div class="login-card-footer">
+      SMF Métallerie · Planning v2.0
+    </div>
+  </div>
+</div>
+
+<!-- ════════ APP ════════ -->
+<div class="app-wrapper hidden" id="appWrapper">
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay" onclick="closeSearch(event)">
+  <div class="search-modal">
+    <div class="search-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <input type="text" id="searchInput" placeholder="N° dossier, référence, date de commande…" oninput="doSearch()" autocomplete="off"/>
+      <button onclick="closeSearchPanel()" class="search-close-btn">✕</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- NAV DRAWER -->
+<div class="nav-overlay" id="navOverlay" onclick="closeNavDrawer()"></div>
+<div class="nav-drawer" id="navDrawer">
+  <div class="nav-drawer-header">
+    <div class="nav-drawer-logo">
+      <div class="logo-icon">⚙</div>
+      <span>SMF Services</span>
+    </div>
+    <button class="nav-drawer-close" onclick="closeNavDrawer()">✕</button>
+  </div>
+  <nav class="nav-drawer-body">
+    <div class="nav-group">
+      <div class="nav-group-title open" onclick="toggleNavGroup(this)">
+        <span>Planning</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-item active" onclick="closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          Planning atelier
+        </button>
+        <button class="nav-item nav-dashboard-btn" onclick="openDashboard();closeNavDrawer()" style="display:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Dashboard KPI
+        </button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title open" onclick="toggleNavGroup(this)">
+        <span>Dossiers</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-item" onclick="openCreateModal('chantier');closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Nouveau dossier
+        </button>
+        <button class="nav-item" onclick="openIAPlanningPanel();closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          File IA
+        </button>
+        <button class="nav-item" onclick="openPage('chantiers');closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg>
+          Mes chantiers
+        </button>
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title open" onclick="toggleNavGroup(this)">
+        <span>Gestion</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items">
+        <button class="nav-item" onclick="openPage('clients');closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 7h6"/><path d="M9 12h6"/><path d="M9 17h4"/></svg>
+          Clients
+        </button>
+        <button class="nav-item" onclick="openPage('personnel');closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>
+          Personnel
+        </button>
+        <button class="nav-item" onclick="openPage('articles');closeNavDrawer()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/></svg>
+          Articles
+        </button>
+      </div>
+    </div>
+    <!-- Équipe — FERMÉ par défaut -->
+    <div class="nav-group">
+      <div class="nav-group-title" onclick="toggleNavGroup(this)">
+        <span>Équipe</span>
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div class="nav-group-items" id="navCollabItems" style="display:none"></div>
+    </div>
+    <div class="nav-group-bottom">
+      <button class="nav-item nav-logout" onclick="logout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Se déconnecter
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ════════ SIDEBAR ════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <button class="sb-burger" onclick="openNavDrawer()"><span></span><span></span><span></span></button>
+      <span class="sb-logo-text">SMF Métallerie</span>
+    </div>
+    <div class="sb-header-right">
+      <button class="dark-toggle" onclick="toggleDarkMode()" title="Mode sombre"></button>
+      <button class="sb-user-btn" id="sbUserBtn" onclick="openNavDrawer()" title="Mon profil">KT</button>
+    </div>
+  </div>
+
+  <!-- View pills -->
+  <div class="sb-section sb-section-view">
+    <div class="sb-view-pills">
+      <button class="sb-vpill" data-view="jour">Jour</button>
+      <button class="sb-vpill" data-view="semaine">Sem.</button>
+      <button class="sb-vpill active" data-view="mois">Mois</button>
+      <button class="sb-vpill" data-view="annee">An</button>
+    </div>
+  </div>
+
+  <!-- Mini cal -->
+  <div class="sb-section">
+    <div class="mini-cal">
+      <div class="mini-cal-header">
+        <button id="miniPrev">‹</button>
+        <span id="miniMonthLabel"></span>
+        <button id="miniNext">›</button>
+      </div>
+      <div class="mini-day-names"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="mini-days-grid" id="miniDays"></div>
+    </div>
+  </div>
+
+  <div class="sb-sep"></div>
+
+  <!-- Filters -->
+  <div class="sb-section sb-filters-section">
+    <div class="sb-section-label">Filtres &amp; Recherche</div>
+    <button class="sb-search-row" onclick="openSearchPanel()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+      <span>Rechercher…</span>
+    </button>
+    <div class="sb-filter-row">
+      <svg class="sb-filter-ico sb-filter-ico-urgence" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      <select class="sb-sel" id="filterUrgence" onchange="applyFilters()">
+        <option value="">Urgence</option>
+        <option value="urgent">🔴 Urgent</option>
+        <option value="haute">🟠 Haute</option>
+        <option value="normale">🟢 Normale</option>
+      </select>
+    </div>
+    <div class="sb-filter-row">
+      <svg class="sb-filter-ico sb-filter-ico-client" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <select class="sb-sel" id="filterClient" onchange="applyFilters()"><option value="">Clients</option></select>
+    </div>
+    <div class="sb-filter-row">
+      <svg class="sb-filter-ico sb-filter-ico-ral" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+      <select class="sb-sel" id="filterRAL" onchange="applyFilters()"><option value="">Coloris RAL</option></select>
+    </div>
+    <div class="sb-filter-row">
+      <svg class="sb-filter-ico sb-filter-ico-statut" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <select class="sb-sel" id="filterStatut" onchange="applyFilters()">
+        <option value="">Tous les statuts</option>
+        <option value="Planifié">Planifié</option>
+        <option value="En cours de fabrication">En cours de fabrication</option>
+        <option value="En attente du contrôle">En attente du contrôle</option>
+        <option value="En zone tôlerie">En zone tôlerie</option>
+        <option value="Retour Galva">Retour Galva</option>
+        <option value="Retour Laquage">Retour Laquage</option>
+        <option value="Départ Laquage Promerac">Départ Laquage Promerac</option>
+        <option value="Départ Galva">Départ Galva</option>
+        <option value="Disponible">Disponible</option>
+        <option value="Commande livrée">Commande livrée</option>
+        <option value="Terminé">Terminé</option>
+      </select>
+    </div>
+    <!-- Visibilité collaborateurs — même style que les autres filtres -->
+    <div class="sb-collab-toggle-row" onclick="toggleCollabPanel()">
+      <svg class="sb-filter-ico sb-filter-ico-collab" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="sb-collab-label" style="flex:1">Visibilité collaborateurs</span>
+      <svg class="sb-collab-chev" id="collabChevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+    </div>
+    <div class="sb-collab-list hidden" id="collabList"></div>
+  </div>
+
+  <div class="sb-sep"></div>
+
+  <!-- Create button -->
+  <div class="sb-section">
+    <button class="sb-btn-create" onclick="openCreateModal('chantier')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      Nouveau dossier
+    </button>
+  </div>
+
+  <!-- À planifier -->
+  <div class="sb-ia-section">
+    <div class="sb-ia-header" onclick="openIAPlanningPanel()">
+      <div class="sb-ia-icon">⚡</div>
+      <div class="sb-ia-title-wrap"><span class="sb-ia-title">À planifier</span></div>
+      <span class="sb-ia-badge" id="iaQueueBadge">0</span>
+      <svg class="chevron-ia" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="sb-footer">
+    <a href="dashboard.html" target="_blank" class="sb-footer-dashboard sb-dashboard-link" style="display:none">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      Dashboard KPI
+    </a>
+    <div class="sb-footer-user" id="sbFooterUser"></div>
+    <span class="sb-footer-version">SMF Planning · v2.0</span>
+  </div>
+</aside>
+
+<!-- ════════ MAIN ════════ -->
+<main class="main" id="main">
+
+  <!-- Mobile topbar -->
+  <div class="mobile-topbar" id="mobileTopbar">
+    <div class="mobile-top-row">
+      <button class="mobile-burger" onclick="openNavDrawer()"><span></span><span></span><span></span></button>
+      <span class="mobile-title">SMF Planning</span>
+      <div class="mobile-top-actions">
+        <button class="mob-action-btn" onclick="openSearchPanel()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </button>
+        <button class="mob-action-btn" onclick="openIAPlanningPanel()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          <span class="mob-badge" id="mobIABadge" style="display:none"></span>
+        </button>
+        <button class="mob-action-btn" onclick="toggleDarkMode()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-view-row">
+      <button class="mob-vpill" data-view="jour">Jour</button>
+      <button class="mob-vpill" data-view="semaine">Sem.</button>
+      <button class="mob-vpill active" data-view="mois">Mois</button>
+      <button class="mob-vpill" data-view="annee">Année</button>
+      <button class="mob-filter-btn" onclick="toggleMobileFilter()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        Filtres
+      </button>
+    </div>
+    <div class="mobile-filter-bar hidden" id="mobileFilterBar">
+      <select class="mob-sel" id="mobFilterUrgence" onchange="applyMobileFilter()"><option value="">Urgence</option><option value="urgent">🔴</option><option value="haute">🟠</option><option value="normale">🟢</option></select>
+      <select class="mob-sel" id="mobFilterClient" onchange="applyMobileFilter()"><option value="">Client</option></select>
+      <select class="mob-sel" id="mobFilterRAL" onchange="applyMobileFilter()"><option value="">RAL</option></select>
+    </div>
+  </div>
+
+  <!-- Cal nav bar -->
+  <div class="cal-nav-bar" id="calNavBar">
+    <button class="nav-btn" onclick="navigate(-1)">‹</button>
+    <button class="nav-btn today-btn" onclick="goToday()">Aujourd'hui</button>
+    <button class="nav-btn" onclick="navigate(1)">›</button>
+    <h2 class="cal-title" id="calTitle"></h2>
+  </div>
+
+  <div class="cal-area" id="calArea"></div>
+
+  <button class="fab-create" id="fabCreate" onclick="openCreateModal('chantier')" title="Nouveau dossier">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+  </button>
+</main>
+
+<!-- ════════ IA PANEL ════════ -->
+<div class="ia-panel-overlay" id="iaPanelOverlay" onclick="closeIAPlanningPanel()"></div>
+<div class="ia-panel" id="iaPanel">
+  <div class="ia-panel-header">
+    <div class="ia-panel-title-row">
+      <div class="ia-panel-icon">⚡</div>
+      <div>
+        <div class="ia-panel-title">Planification IA</div>
+        <div class="ia-panel-sub">Urgence → Compétences → Livraison → Charge</div>
+      </div>
+    </div>
+    <button class="ia-panel-close" onclick="closeIAPlanningPanel()">✕</button>
+  </div>
+  <div class="ia-panel-tabs">
+    <button class="ia-tab active" onclick="switchIATab('queue', this)">File d'attente <span class="ia-tab-badge" id="badgeQueue">0</span></button>
+    <button class="ia-tab" onclick="switchIATab('available', this)">Tous les dossiers <span class="ia-tab-badge" id="badgeAvail">0</span></button>
+  </div>
+  <div class="ia-panel-body">
+    <div class="ia-tab-content" id="tabContentQueue">
+      <div class="ia-queue-toolbar">
+        <label class="ia-select-all-check">
+          <input type="checkbox" id="iaPanelSelectAll" onchange="panelToggleSelectAll(this.checked)"/> Tout sélectionner
+        </label>
+        <button class="btn-ia-run" id="btnRunIA" onclick="runIAPlanning()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          Générer
+        </button>
+      </div>
+      <div id="iaSuggestions" class="ia-suggestions-area">
+        <div class="ia-intro">
+          <div class="ia-intro-icon">⚡</div>
+          <p>Sélectionnez les dossiers puis cliquez sur <strong>Générer</strong>.</p>
+          <p class="ia-intro-tip">L'IA respecte compétences, urgences et livraisons.</p>
+        </div>
+      </div>
+      <div id="iaQueueListPanel" class="ia-dossier-list"></div>
+    </div>
+    <div class="ia-tab-content hidden" id="tabContentAvail">
+      <div class="ia-avail-search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input type="text" id="iaAvailSearch" placeholder="N°, référence, date de commande…" oninput="filterAvailList()"/>
+      </div>
+      <div id="iaAvailListPanel" class="ia-dossier-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ MODAL CREATE ════════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-header">
+    <span class="modal-title" id="modalTitle">Nouveau dossier</span>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<!-- ════════ MODAL DETAIL ════════ -->
+<div class="modal-overlay" id="detailOverlay" onclick="closeDetailModal()"></div>
+<div class="modal modal-detail" id="detailModal">
+  <div class="modal-header">
+    <span class="modal-title" id="detailTitle">Détail dossier</span>
+    <div class="modal-header-actions">
+      <button class="modal-action-btn" onclick="exportDossierPDF()" title="Exporter en PDF">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+        PDF
+      </button>
+    </div>
+    <button class="modal-close" onclick="closeDetailModal()">✕</button>
+  </div>
+  <div class="modal-body" id="detailBody"></div>
+</div>
+
+<!-- ════════ PAGE OVERLAY ════════ -->
+<div class="page-overlay hidden" id="pageOverlay">
+  <div class="page-panel" id="pagePanel">
+    <div class="page-header">
+      <div class="page-header-left">
+        <button class="page-back" onclick="closePage()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div>
+          <h2 class="page-title" id="pageTitle">Page</h2>
+          <div class="page-subtitle" id="pageSubtitle"></div>
+        </div>
+      </div>
+      <div class="page-header-right" id="pageHeaderRight"></div>
+    </div>
+    <div class="page-body" id="pageBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div><!-- end app-wrapper -->
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
